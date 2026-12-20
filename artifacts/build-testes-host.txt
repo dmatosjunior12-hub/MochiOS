@@ -1,0 +1,7 @@
+GNATMAKE 14.2.0
+$ make host-test host-mutations
+./scripts/test-core-host.sh
+MochiOS: core compartilhado host ok (12000 combinacoes tipadas)
+./scripts/host-mutations.sh
+host: mutacao acl detectada por assercao
+host: mutacao reply detectada por assercao

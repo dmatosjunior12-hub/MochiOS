@@ -1,0 +1,4 @@
+[mochi] boot rv32; 3 dominios U-mode
+[mochi] task 2: terminou
+[mochi] idle: aguardou timer
+[mochi] supervisor: fim ok

@@ -1,0 +1,3 @@
+[mochi] boot rv32; 3 dominios U-mode
+[mochi] task 2: terminou
+[mochi] supervisor: fim ok

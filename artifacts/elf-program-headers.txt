@@ -1,0 +1,30 @@
+
+Elf file type is EXEC (Executable file)
+Entry point 0x80000000
+There are 10 program headers, starting at offset 52
+
+Program Headers:
+  Type           Offset   VirtAddr   PhysAddr   FileSiz MemSiz  Flg Align
+  RISCV_ATTRIBUT 0x00806c 0x00000000 0x00000000 0x00054 0x00000 R   0x1
+  LOAD           0x001000 0x80000000 0x80000000 0x01074 0x01074 R E 0x1000
+  LOAD           0x002074 0x80001074 0x80001074 0x002c0 0x002c0 R   0x1000
+  LOAD           0x003000 0x80007000 0x80007000 0x02030 0x021e0 RW  0x1000
+  LOAD           0x006000 0x80010000 0x80010000 0x000dc 0x000dc R E 0x1000
+  LOAD           0x000000 0x80011000 0x80011000 0x00000 0x01000 RW  0x1000
+  LOAD           0x007000 0x80012000 0x80012000 0x0003c 0x0003c R E 0x1000
+  LOAD           0x000000 0x80013000 0x80013000 0x00000 0x01000 RW  0x1000
+  LOAD           0x008000 0x80014000 0x80014000 0x0006c 0x0006c R E 0x1000
+  LOAD           0x000000 0x80015000 0x80015000 0x00000 0x01000 RW  0x1000
+
+ Section to Segment mapping:
+  Segment Sections...
+   00     .riscv.attributes 
+   01     .text 
+   02     .rodata 
+   03     .kernel_guard .kernel_stack .data .bss 
+   04     .user0_text 
+   05     .user0_data 
+   06     .user1_text 
+   07     .user1_data 
+   08     .user2_text 
+   09     .user2_data 

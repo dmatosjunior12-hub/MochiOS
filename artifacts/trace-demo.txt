@@ -1,0 +1,13 @@
+riscv_cpu_do_interrupt: hart:0, async:0, cause:00000008, epc:0x80010004, tval:0x00000000, desc=user_ecall
+riscv_cpu_do_interrupt: hart:0, async:0, cause:00000008, epc:0x80012010, tval:0x00000000, desc=user_ecall
+riscv_cpu_do_interrupt: hart:0, async:0, cause:00000008, epc:0x80010030, tval:0x00000000, desc=user_ecall
+riscv_cpu_do_interrupt: hart:0, async:0, cause:00000008, epc:0x8001003c, tval:0x00000000, desc=user_ecall
+riscv_cpu_do_interrupt: hart:0, async:0, cause:00000005, epc:0x80012028, tval:0x80000000, desc=fault_load
+riscv_cpu_do_interrupt: hart:0, async:0, cause:00000008, epc:0x80010060, tval:0x00000000, desc=user_ecall
+riscv_cpu_do_interrupt: hart:0, async:1, cause:00000007, epc:0x8001401c, tval:0x00000000, desc=m_timer
+riscv_cpu_do_interrupt: hart:0, async:0, cause:00000008, epc:0x8001006c, tval:0x00000000, desc=user_ecall
+riscv_cpu_do_interrupt: hart:0, async:0, cause:00000008, epc:0x80014034, tval:0x00000000, desc=user_ecall
+riscv_cpu_do_interrupt: hart:0, async:0, cause:00000008, epc:0x80010098, tval:0x00000000, desc=user_ecall
+riscv_cpu_do_interrupt: hart:0, async:0, cause:00000008, epc:0x800100a4, tval:0x00000000, desc=user_ecall
+riscv_cpu_do_interrupt: hart:0, async:0, cause:00000008, epc:0x80014058, tval:0x00000000, desc=user_ecall
+riscv_cpu_do_interrupt: hart:0, async:0, cause:00000008, epc:0x800100c8, tval:0x00000000, desc=user_ecall

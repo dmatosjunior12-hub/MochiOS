@@ -1,0 +1,7 @@
+[mochi] boot rv32; 3 dominios U-mode
+[mochi] ipc cliente: call/reply ok
+[mochi] task 1: fault isolado
+[mochi] timer: task 2 preemptada
+[mochi] worker: ipc e registradores ok
+[mochi] task 2: terminou
+[mochi] supervisor: fim ok

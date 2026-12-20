@@ -1,0 +1,41 @@
+Ferramentas: ambiente extraido de pacotes Debian
+riscv64-linux-gnu-gcc-14 (Debian 14.2.0-19) 14.2.0
+GNU ld (GNU Binutils for Debian) 2.44
+QEMU emulator version 10.0.13 (Debian 1:10.0.13+ds-0+deb13u1)
+Python 3.13.18
+
+$ make clean all verify-elf test mutations audit
+rm -rf build
+mkdir -p build
+riscv64-linux-gnu-gcc-14 -march=rv32imac_zicsr -mabi=ilp32 -msmall-data-limit=0 -mno-relax -fno-pie -fno-pic -fno-stack-protector -O2 -c arch/riscv32/boot.S -o build/boot.o
+riscv64-linux-gnu-gcc-14 -march=rv32imac_zicsr -mabi=ilp32 -msmall-data-limit=0 -mno-relax -fno-pie -fno-pic -fno-stack-protector -O2 -c arch/riscv32/platform.S -o build/platform.o
+riscv64-linux-gnu-gcc-14 -march=rv32imac_zicsr -mabi=ilp32 -msmall-data-limit=0 -mno-relax -fno-pie -fno-pic -fno-stack-protector -O2 -c arch/riscv32/qemu_timer.S -o build/qemu_timer.o
+riscv64-linux-gnu-gcc-14 -march=rv32imac_zicsr -mabi=ilp32 -msmall-data-limit=0 -mno-relax -fno-pie -fno-pic -fno-stack-protector -O2 -c arch/riscv32/gnat_fail.S -o build/gnat_fail.o
+riscv64-linux-gnu-gcc-14 -march=rv32imac_zicsr -mabi=ilp32 -msmall-data-limit=0 -mno-relax -fno-pie -fno-pic -fno-stack-protector -O2 -c user/demo.S -o build/demo.o
+cd build && riscv64-linux-gnu-gcc-14 -march=rv32imac_zicsr -mabi=ilp32 -msmall-data-limit=0 -mno-relax -fno-pie -fno-pic -fno-stack-protector -O2 -gnat2012 -gnatwa -gnatwe -gnata -gnato -I../kernel -c ../kernel/mochi.adb -o mochi.o
+cd build && riscv64-linux-gnu-gcc-14 -march=rv32imac_zicsr -mabi=ilp32 -msmall-data-limit=0 -mno-relax -fno-pie -fno-pic -fno-stack-protector -O2 -gnat2012 -gnatwa -gnatwe -gnata -gnato -I../kernel -c ../kernel/mochi_core.adb -o mochi_core.o
+riscv64-linux-gnu-gcc-14 -march=rv32imac_zicsr -mabi=ilp32 -msmall-data-limit=0 -mno-relax -nostdlib -nostartfiles -static -no-pie -Wl,--build-id=none,--no-relax,-T,arch/riscv32/linker.ld,-Map,build/mochi.map -o build/mochi.elf build/boot.o build/platform.o build/qemu_timer.o build/gnat_fail.o build/demo.o build/mochi.o build/mochi_core.o
+CROSS=riscv64-linux-gnu- ./tests/verify-elf.sh
+ELF: core compartilhado, sem indefinidos, 3 pares de segmentos RX/RW
+CROSS=riscv64-linux-gnu- ./tests/qemu.sh
+QEMU: duas execucoes; timer preemptou worker no loop, 1 fault e 11 ecalls
+CROSS=riscv64-linux-gnu- CC=riscv64-linux-gnu-gcc-14 ./tests/idle.sh
+QEMU: caminho idle/WFI e eventos pendentes passou
+CROSS=riscv64-linux-gnu- CC=riscv64-linux-gnu-gcc-14 ./tests/negative.sh
+QEMU: chamadas negadas, alvo invalido, reply forjado e shutdown negado passaram
+CROSS=riscv64-linux-gnu- CC=riscv64-linux-gnu-gcc-14 ./tests/isolation.sh
+QEMU: PMP negou leitura por task 1 de 0x80014000
+QEMU: PMP negou leitura por task 1 de 0x10000000
+CROSS=riscv64-linux-gnu- CC=riscv64-linux-gnu-gcc-14 ./tests/mutations.sh
+mutacao: acesso permitido no lugar da falta PMP -> supervisor detecta falha (qemu exit 1)
+mutacao: timer mascarado -> timeout detectado sem falso sucesso
+CROSS=riscv64-linux-gnu- CC=riscv64-linux-gnu-gcc-14 ./tests/failstop.sh
+QEMU: fail-stop early passou
+QEMU: fail-stop late passou
+QEMU: fail-stop hook-data passou
+QEMU: fail-stop hook-assert passou
+QEMU: fail-stop canary passou
+QEMU: fail-stop bad-task passou
+QEMU: fail-stop bad-reg passou
+QEMU: fail-stop uart passou
+QEMU: fail-stop postcondition passou

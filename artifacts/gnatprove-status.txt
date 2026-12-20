@@ -1,0 +1,1 @@
+GNATprove indisponivel neste ambiente; nenhuma prova formal executada.

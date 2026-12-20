@@ -1,0 +1,9 @@
+pragma Restrictions (No_Elaboration_Code);
+package Mochi with SPARK_Mode is
+   type Word is mod 2 ** 32 with Size => 32;
+
+   procedure Init
+     with Export, Convention => C, External_Name => "mochi_init";
+   function Trap (Cause, Value : Word) return Word
+     with Export, Convention => C, External_Name => "mochi_trap";
+end Mochi;

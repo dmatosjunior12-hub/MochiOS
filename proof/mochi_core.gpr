@@ -1,0 +1,10 @@
+-- Proof project scaffold. No proof claim until GNATprove runs successfully.
+project Mochi_Core is
+   for Source_Dirs use ("../kernel");
+   for Source_Files use ("mochi_core.ads", "mochi_core.adb");
+   for Object_Dir use "../build/proof";
+   for Languages use ("Ada");
+   package Compiler is
+      for Default_Switches ("Ada") use ("-gnat2012");
+   end Compiler;
+end Mochi_Core;

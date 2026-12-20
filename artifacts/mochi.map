@@ -1,0 +1,201 @@
+
+Discarded input sections
+
+ .comment       0x00000000       0x20 build/mochi.o
+ .note.GNU-stack
+                0x00000000        0x0 build/mochi.o
+ .eh_frame      0x00000000       0xb8 build/mochi.o
+ .comment       0x00000000       0x20 build/mochi_core.o
+ .note.GNU-stack
+                0x00000000        0x0 build/mochi_core.o
+ .eh_frame      0x00000000      0x174 build/mochi_core.o
+
+Memory Configuration
+
+Name             Origin             Length             Attributes
+RAM              0x80000000         0x01000000         xrw
+*default*        0x00000000         0xffffffff
+
+Linker script and memory map
+
+                0x80000000                        . = ORIGIN (RAM)
+
+.text           0x80000000     0x1074
+ *(.text.boot)
+ .text.boot     0x80000000       0xd4 build/boot.o
+                0x80000000                _start
+ *(.text.trap)
+ .text.trap     0x800000d4      0x2f0 build/boot.o
+                0x800001d4                arch_enter
+                0x80000354                arch_arg
+                0x80000388                arch_set_arg
+ *(.text .text.*)
+ .text          0x800003c4        0x0 build/boot.o
+ .text          0x800003c4       0x88 build/platform.o
+                0x800003c4                arch_log
+                0x80000424                arch_finish
+ .text          0x8000044c       0x98 build/qemu_timer.o
+                0x8000044c                arch_arm_timer
+                0x800004a4                arch_ack_timer
+                0x800004c4                arch_wait_timer
+ .text          0x800004e4       0x2c build/gnat_fail.o
+                0x800004e4                __gnat_rcheck_CE_Invalid_Data
+                0x800004ec                system__assertions__raise_assert_failure
+                0x800004f4                memset
+ .text          0x80000510        0x0 build/demo.o
+ .text          0x80000510      0x348 build/mochi.o
+                0x80000604                mochi_init
+                0x8000062e                mochi_trap
+ .text          0x80000858      0x81c build/mochi_core.o
+                0x800009e8                mochi_core__task_statusH
+                0x80000aba                mochi_core__dispositionH
+                0x80000b6c                mochi_core__task_recordIP
+                0x80000b7a                mochi_core__Ttask_tableBIP
+                0x80000ba8                mochi_core__stateIP
+                0x80000bde                mochi_core__trap_kindH
+                0x80000c3c                mochi_core__reg_updateIP
+                0x80000c52                mochi_core__Tupdate_tableBIP
+                0x80000c8e                mochi_core__decisionIP
+                0x80000cce                mochi_core__Tmask_tableBIP
+                0x80000cd0                mochi_core__reset
+                0x80000d06                mochi_core__step
+
+.rodata         0x80001074      0x2c0
+ *(.rodata .rodata.* .srodata .srodata.*)
+ .rodata        0x80001074      0x152 build/platform.o
+ *fill*         0x800011c6        0x2 
+ .rodata        0x800011c8        0xa build/mochi.o
+ *fill*         0x800011d2        0x2 
+ .rodata        0x800011d4      0x160 build/mochi_core.o
+                0x80001250                mochi_core__trap_kindN
+                0x80001258                mochi_core__trap_kindS
+                0x80001290                mochi_core__timer_actionN
+                0x80001294                mochi_core__timer_actionS
+                0x800012b8                mochi_core__dispositionN
+                0x800012c0                mochi_core__dispositionS
+                0x800012e4                mochi_core__task_statusN
+                0x800012ec                mochi_core__task_statusS
+                0x80001310                mochi_core__max_delay
+                0x80001314                mochi_core__event_exit
+                0x80001318                mochi_core__event_fault
+                0x8000131c                mochi_core__status_event
+                0x80001320                mochi_core__status_dead
+                0x80001324                mochi_core__status_denied
+                0x80001328                mochi_core__status_bad
+                0x8000132c                mochi_core__status_busy
+                0x80001330                mochi_core__status_ok
+                0x00000001                        ASSERT ((. <= 0x80007000), kernel code/rodata exceeds reserved memory)
+
+.kernel_guard   0x80007000     0x1000
+                0x80007ffc                        . = (. + 0xffc)
+ *fill*         0x80007000      0xffc 
+                0x80007ffc                        __kernel_canary = .
+                0x80008000                        . = (. + 0x4)
+ *fill*         0x80007ffc        0x4 
+
+.kernel_stack   0x80008000     0x1000
+                0x80008000                        __kernel_stack_bottom = .
+                0x80009000                        . = (. + 0x1000)
+ *fill*         0x80008000     0x1000 
+                0x80009000                        __kernel_stack_top = .
+
+.data           0x80009000       0x30
+ *(.data .data.* .sdata .sdata.*)
+ .data          0x80009000        0x0 build/boot.o
+ .data          0x80009000        0x0 build/platform.o
+ .data          0x80009000        0x0 build/qemu_timer.o
+ .data          0x80009000        0x0 build/gnat_fail.o
+ .data          0x80009000        0x0 build/demo.o
+ .data          0x80009000       0x30 build/mochi.o
+ .data          0x80009030        0x0 build/mochi_core.o
+
+.bss            0x80009030      0x1b0
+                0x80009030                        __bss_start = .
+ *(.bss .bss.* .sbss .sbss.* COMMON)
+ .bss           0x80009030      0x1b0 build/boot.o
+ .bss           0x800091e0        0x0 build/platform.o
+ .bss           0x800091e0        0x0 build/qemu_timer.o
+ .bss           0x800091e0        0x0 build/gnat_fail.o
+ .bss           0x800091e0        0x0 build/demo.o
+ .bss           0x800091e0        0x0 build/mochi.o
+ .bss           0x800091e0        0x0 build/mochi_core.o
+                0x800091e0                        . = ALIGN (0x10)
+                0x800091e0                        __bss_end = .
+                0x00000001                        ASSERT ((. <= 0x80010000), kernel data exceeds reserved memory)
+
+.user0_text     0x80010000       0xdc
+ *(.user0.text)
+ .user0.text    0x80010000       0xdc build/demo.o
+                0x80010000                user0
+                0x00000001                        ASSERT ((SIZEOF (.user0_text) <= 0x1000), user0 code too large)
+
+.user0_data     0x80011000     0x1000
+                0x80012000                        . = (. + 0x1000)
+ *fill*         0x80011000     0x1000 
+                0x80012000                        __user0_stack = .
+
+.user1_text     0x80012000       0x3c
+ *(.user1.text)
+ .user1.text    0x80012000       0x3c build/demo.o
+                0x80012000                user1
+                0x00000001                        ASSERT ((SIZEOF (.user1_text) <= 0x1000), user1 code too large)
+
+.user1_data     0x80013000     0x1000
+                0x80014000                        . = (. + 0x1000)
+ *fill*         0x80013000     0x1000 
+                0x80014000                        __user1_stack = .
+
+.user2_text     0x80014000       0x6c
+ *(.user2.text)
+ .user2.text    0x80014000       0x6c build/demo.o
+                0x80014000                user2
+                0x80014018                worker_hot_start
+                0x80014024                worker_hot_end
+                0x00000001                        ASSERT ((SIZEOF (.user2_text) <= 0x1000), user2 code too large)
+
+.rela.dyn       0x8001406c        0x0
+ .rela.text.boot
+                0x8001406c        0x0 build/boot.o
+ .rela.text.trap
+                0x8001406c        0x0 build/boot.o
+
+.user2_data     0x80015000     0x1000
+                0x80016000                        . = (. + 0x1000)
+ *fill*         0x80015000     0x1000 
+                0x80016000                        __user2_stack = .
+                0x00000001                        ASSERT (((ADDR (.user0_text) & 0xfff) == 0x0), user0 RX alignment)
+                0x00000001                        ASSERT (((ADDR (.user1_text) & 0xfff) == 0x0), user1 RX alignment)
+                0x00000001                        ASSERT (((ADDR (.user0_data) & 0xfff) == 0x0), user0 RW alignment)
+                0x00000001                        ASSERT (((ADDR (.user1_data) & 0xfff) == 0x0), user1 RW alignment)
+                0x00000001                        ASSERT (((ADDR (.user2_text) & 0xfff) == 0x0), user2 RX alignment)
+                0x00000001                        ASSERT (((ADDR (.user2_data) & 0xfff) == 0x0), user2 RW alignment)
+
+/DISCARD/
+ *(.eh_frame*)
+ *(.comment*)
+ *(.note*)
+LOAD build/boot.o
+LOAD build/platform.o
+LOAD build/qemu_timer.o
+LOAD build/gnat_fail.o
+LOAD build/demo.o
+LOAD build/mochi.o
+LOAD build/mochi_core.o
+OUTPUT(build/mochi.elf elf32-littleriscv)
+
+.riscv.attributes
+                0x00000000       0x54
+ .riscv.attributes
+                0x00000000       0x52 build/boot.o
+ .riscv.attributes
+                0x00000052       0x4e build/platform.o
+ .riscv.attributes
+                0x000000a0       0x52 build/qemu_timer.o
+ .riscv.attributes
+                0x000000f2       0x4e build/gnat_fail.o
+ .riscv.attributes
+                0x00000140       0x4e build/demo.o
+ .riscv.attributes
+                0x0000018e       0x50 build/mochi.o
+ .riscv.attributes
+                0x000001de       0x50 build/mochi_core.o
