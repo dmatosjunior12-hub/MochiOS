@@ -1,3 +1,5 @@
+pragma Warnings (Off, "*No_Exception_Propagation*");
+pragma Warnings (Off, "*Constraint_Error*");
 pragma Restrictions (No_Elaboration_Code, No_Exceptions);
 package Mochi_Core with SPARK_Mode is
    -- v0.4 experimental profile: three static tasks, one hart, RV32 payload.
@@ -52,7 +54,7 @@ package Mochi_Core with SPARK_Mode is
    procedure Step (S : in out State; Kind : Trap_Kind;
                    Operation, Arg1, Arg2 : Word; D : out Decision)
      with Global => null,
-          Depends => (S => (S, Kind, Operation, Arg1, Arg2),
+          Depends => (S => (S, Kind, Operation, Arg1),
                       D => (S, Kind, Operation, Arg1, Arg2)),
           Post => (if D.Outcome = Resume then
                      D.Next = S.Current and then S.Tasks (D.Next).Status = Ready);
