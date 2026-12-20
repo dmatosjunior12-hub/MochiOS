@@ -31,9 +31,9 @@ $(BUILD)/gnat_stub.o: arch/riscv32/gnat_stub.S | $(BUILD)
 $(BUILD)/demo.o: user/demo.S | $(BUILD)
 	$(CC) $(COMMON) -c $< -o $@
 $(BUILD)/mochi.o: kernel/mochi.adb kernel/mochi.ads kernel/mochi_core.ads | $(BUILD)
-	cd $(BUILD) && $(ADA_CC) $(COMMON) -gnat2012 -gnatwa -gnatwe -gnata -gnato -I../kernel -I$(ADA_RUNTIME) -c ../kernel/mochi.adb -o mochi.o
+	cd $(BUILD) && $(ADA_CC) $(COMMON) -gnat2012 -gnatwa -gnatwe -gnata -gnato -gnatec=$(CURDIR)/kernel/kernel.adc -I../kernel -I$(ADA_RUNTIME) -c ../kernel/mochi.adb -o mochi.o
 $(BUILD)/mochi_core.o: kernel/mochi_core.adb kernel/mochi_core.ads | $(BUILD)
-	cd $(BUILD) && $(ADA_CC) $(COMMON) -gnat2012 -gnatwa -gnatwe -gnata -gnato -I../kernel -I$(ADA_RUNTIME) -c ../kernel/mochi_core.adb -o mochi_core.o
+	cd $(BUILD) && $(ADA_CC) $(COMMON) -gnat2012 -gnatwa -gnatwe -gnata -gnato -gnatec=$(CURDIR)/kernel/kernel.adc -I../kernel -I$(ADA_RUNTIME) -c ../kernel/mochi_core.adb -o mochi_core.o
 $(BUILD)/mochi.elf: $(OBJS) arch/riscv32/linker.ld
 	$(CC) $(ARCHFLAGS) -nostdlib -nostartfiles -static -no-pie -Wl,--build-id=none,--no-relax,-T,arch/riscv32/linker.ld,-Map,$(BUILD)/mochi.map -o $@ $(OBJS)
 inspect: all
