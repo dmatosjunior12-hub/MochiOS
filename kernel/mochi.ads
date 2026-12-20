@@ -1,4 +1,4 @@
-pragma Restrictions (No_Elaboration_Code);
+pragma Restrictions (No_Elaboration_Code, No_Exceptions);
 package Mochi with SPARK_Mode is
    type Word is mod 2 ** 32 with Size => 32;
 

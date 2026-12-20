@@ -1,4 +1,4 @@
-pragma Restrictions (No_Elaboration_Code);
+pragma Restrictions (No_Elaboration_Code, No_Exceptions);
 package Mochi_Core with SPARK_Mode is
    -- v0.4 experimental profile: three static tasks, one hart, RV32 payload.
    type Word is mod 2 ** 32 with Size => 32;
