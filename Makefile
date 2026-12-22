@@ -1,16 +1,24 @@
-# An RV32-capable GCC with Ada frontend and binutils is required.
-CROSS ?= riscv64-linux-gnu-
-# Toolchain: Alire GNAT Community (riscv64-elf-gcc, has Ada frontend) in user home.
-ALIRE_BIN := /home/dan/.local/share/alire/toolchains/gnat_riscv64_elf_16.1.0_01cb5e97/bin
-export PATH := $(ALIRE_BIN):$(PATH)
-CC := riscv64-elf-gcc
-# Ada frontend (cross) for compiling kernel Ada sources; separate from CC (C).
-ADA_CC := riscv64-elf-gcc
-# Ada runtime for RV32 IMAC (matches -march=rv32imac_zicsr -mabi=ilp32).
-ADA_RUNTIME := $(ALIRE_BIN)/../riscv64-elf/lib/gnat/light-rv32imac/gnat
-OBJDUMP := riscv64-elf-objdump
+# RV32-capable GCC with an Ada frontend plus matching binutils on PATH.
+# Defaults assume a bare-metal riscv64-elf-* toolchain; override per site:
+#   make CC=riscv64-linux-gnu-gcc-14 CROSS=riscv64-linux-gnu- audit
+#   make ADA_RUNTIME=/caminho/para/lib/gnat/light-rv32imac/gnat all
+CROSS ?= riscv64-elf-
+ifeq ($(origin CC),default)
+CC := $(CROSS)gcc
+endif
+# Ada frontend for the kernel sources; follows CC unless overridden.
+ADA_CC ?= $(CC)
+# Extra directory of runtime .ali units; empty uses the compiler defaults.
+ADA_RUNTIME ?=
+ADA_RUNTIME_I := $(if $(strip $(ADA_RUNTIME)),-I$(ADA_RUNTIME))
+OBJDUMP ?= $(CROSS)objdump
 BUILD := build
-ARCHFLAGS := -march=rv32imac_zicsr -mabi=ilp32 -msmall-data-limit=0 -mno-relax
+# Sem -msmall-data-limit=0: o gnat1 do GCC 12.2.0 (riscv) trata o valor
+# como argumento avulso e aborta com "you must provide one source file".
+# Os objs do kernel não geram .sdata/.sbss (logo não há acessos GP-relative
+# e o boot.S, que não inicializa gp, permanece correto); o linker.ld ainda
+# cobre .sdata/.sbss nas seções .data/.bss.
+ARCHFLAGS := -march=rv32imac_zicsr -mabi=ilp32 -mno-relax
 COMMON := $(ARCHFLAGS) -fno-pie -fno-pic -fno-stack-protector -O2
 OBJS := $(BUILD)/boot.o $(BUILD)/platform.o $(BUILD)/qemu_timer.o $(BUILD)/gnat_fail.o $(BUILD)/demo.o $(BUILD)/mochi.o $(BUILD)/mochi_core.o $(BUILD)/gnat_stub.o
 
@@ -31,9 +39,9 @@ $(BUILD)/gnat_stub.o: arch/riscv32/gnat_stub.S | $(BUILD)
 $(BUILD)/demo.o: user/demo.S | $(BUILD)
 	$(CC) $(COMMON) -c $< -o $@
 $(BUILD)/mochi.o: kernel/mochi.adb kernel/mochi.ads kernel/mochi_core.ads | $(BUILD)
-	cd $(BUILD) && $(ADA_CC) $(COMMON) -gnat2012 -gnatwa -gnatwe -gnata -gnato -gnatec=$(CURDIR)/kernel/kernel.adc -I../kernel -I$(ADA_RUNTIME) -c ../kernel/mochi.adb -o mochi.o
+	cd $(BUILD) && $(ADA_CC) $(COMMON) -gnat2012 -gnatwa -gnatwe -gnata -gnato -gnatec=$(CURDIR)/kernel/kernel.adc -I../kernel $(ADA_RUNTIME_I) -c ../kernel/mochi.adb -o mochi.o
 $(BUILD)/mochi_core.o: kernel/mochi_core.adb kernel/mochi_core.ads | $(BUILD)
-	cd $(BUILD) && $(ADA_CC) $(COMMON) -gnat2012 -gnatwa -gnatwe -gnata -gnato -gnatec=$(CURDIR)/kernel/kernel.adc -I../kernel -I$(ADA_RUNTIME) -c ../kernel/mochi_core.adb -o mochi_core.o
+	cd $(BUILD) && $(ADA_CC) $(COMMON) -gnat2012 -gnatwa -gnatwe -gnata -gnato -gnatec=$(CURDIR)/kernel/kernel.adc -I../kernel $(ADA_RUNTIME_I) -c ../kernel/mochi_core.adb -o mochi_core.o
 $(BUILD)/mochi.elf: $(OBJS) arch/riscv32/linker.ld
 	$(CC) $(ARCHFLAGS) -nostdlib -nostartfiles -static -no-pie -Wl,--build-id=none,--no-relax,-T,arch/riscv32/linker.ld,-Map,$(BUILD)/mochi.map -o $@ $(OBJS)
 inspect: all
@@ -53,6 +61,7 @@ audit: verify-elf test
 	CROSS=$(CROSS) CC=$(CC) ./tests/failstop.sh
 host-test:
 	./scripts/test-core-host.sh
+	./scripts/test-adapter-host.sh
 host-mutations:
 	./scripts/host-mutations.sh
 prove:

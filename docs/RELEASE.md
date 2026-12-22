@@ -1,3 +1,15 @@
+# v0.5-alpha (em desenvolvimento): mudanças em relação à v0.4
+
+- **Makefile portável.** Removido o caminho fixo do toolchain Alire do autor; prefixo padrão `riscv64-elf-` derivado de `CROSS`, `CC`/`ADA_CC`/`OBJDUMP` sobrescrevíveis e `ADA_RUNTIME` opcional (vazio = caminhos padrão do compilador). Fallbacks dos scripts de teste alinhados ao prefixo padrão.
+- **Páginas de dados de usuário zeradas no boot.** `boot.S` esfrega as três páginas NOLOAD (preenche com 1s, zera e verifica a leitura; lixo remanescente leva a falha fechada antes de qualquer tarefa), `linker.ld` publica `__userN_data` e assegura páginas de exatamente 4 KiB.
+- **Regressão nova.** Mutação `scrub` em `tests/mutations.sh` quebra o zeramento e espera falha fechada no boot (exit 1 do QEMU).
+
+- **`-msmall-data-limit=0` removido das compilações Ada.** O `gnat1` do GCC 12.2.0 (backend riscv) trata o valor da flag como argumento avulso e aborta com `you must provide one source file`; sem a flag os objetos do kernel não geram `.sdata`/`.sbss` (logo não há acessos GP-relative — o `boot.S` não inicializa `gp`), e o `linker.ld` já cobre `.sdata`/`.sbss` dentro de `.data`/`.bss`. Justificativa registrada no próprio `Makefile`.
+
+- **F2 — simulador host do adaptador.** `tests/arch_sim.{ads,adb}` implementa as primitivas `arch_*` (registradores 3×32, log, arm/ack/wait de timer, finish) e o teste `tests/adapter_host.adb` exercita o adaptador `Mochi` inteiro sem QEMU: fluxo IPC principal (7 eventos na mesma ordem do cenário QEMU), caminho ocioso (`WFI` até o timer despertar) e os três caminhos de `finish` (sucesso, parada com falha, interrupção inesperada), com checagens de registradores (`Set_Arg`), ordem dos logs e contadores do hardware simulado. Integrado em `make host-test` via `scripts/test-adapter-host.sh`.
+
+Validação nesta sessão: `make host-test` (agora núcleo **+ adaptador**; 12.000 combinações e 3 cenários de adaptador) e `make host-mutations` reproduzidos com GNAT host 10.3.1 (2 mutações detectadas). **Toolchain cross construída do zero nesta sessão** (binutils 2.38 + GCC 12.2.0 com Ada + newlib/rtems headers + runtime do alvo) e **QEMU 10.0.13 buildado da fonte**: `make all` gera `build/mochi.elf`; `make verify-elf` passa (9 LOAD, 3 pares RX/RW de usuário, sem indefinidos); `make test` passa nos 4 cenários QEMU (main, idle, negative, isolation); `make mutations` passa nas 3 mutações, **incluindo a nova mutação `scrub`** (página de usuário não zerada → boot falha fechada, exit 1); `make audit` (fail-stop) passa em todos os probes.
+
 # v0.4-alpha: mudanças em relação à v0.3
 
 A v0.3 permanece separada e inalterada. Esta versão amplia de 2 para 3 tarefas estáticas, substitui decisões específicas do teste por operações de IPC e estados explícitos, incorpora ACL fixa, retorno de status, notificação terminal por tarefa, timer one-shot e uma experiência de preempção por despertar de tarefa prioritária no QEMU. Não foram concluídas as demais plataformas do roteiro, nem quantum periódico, nem as partes de produção.

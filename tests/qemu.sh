@@ -2,7 +2,7 @@
 set -eu
 cd "$(dirname "$0")/.."
 QEMU=${QEMU:-qemu-system-riscv32}
-NM=${NM:-${CROSS:-riscv64-linux-gnu-}nm}
+NM=${NM:-${CROSS:-riscv64-elf-}nm}
 command -v "$QEMU" >/dev/null
 command -v "$NM" >/dev/null
 mkdir -p build/test

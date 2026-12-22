@@ -1,8 +1,8 @@
 #!/bin/sh
 set -eu
 cd "$(dirname "$0")/.."
-NM=${NM:-${CROSS:-riscv64-linux-gnu-}nm}
-READELF=${READELF:-${CROSS:-riscv64-linux-gnu-}readelf}
+NM=${NM:-${CROSS:-riscv64-elf-}nm}
+READELF=${READELF:-${CROSS:-riscv64-elf-}readelf}
 "$NM" build/mochi.o | grep -q ' U mochi_core__step$'
 "$NM" build/mochi.elf | grep -q ' T mochi_core__step$'
 [ -z "$("$NM" -u build/mochi.elf)" ] || { echo 'ELF com simbolos indefinidos' >&2; exit 1; }

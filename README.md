@@ -19,7 +19,7 @@ A saída serial é **instrumentação da demo**. Não é um subsistema de logs d
 
 ## Construir e executar
 
-Requisitos: GNU make, shell POSIX, Python 3, `timeout`, binutils para RISC-V, GCC com frontend Ada para RV32 e QEMU com `qemu-system-riscv32`. Host tests exigem `gnatmake` e runtime de desenvolvimento Ada do host. Foram usados GCC/GNAT cross **14.2.0**, GNAT host **14.2.0**, binutils **2.44** e QEMU **10.0.13**. Outro toolchain pode gerar símbolos Ada adicionais, que devem falhar no link e ser analisados; a autodetecção do Makefile não significa que foi testado.
+Requisitos: GNU make, shell POSIX, Python 3, `timeout`, binutils para RISC-V, GCC com frontend Ada para RV32 e QEMU com `qemu-system-riscv32`. Host tests exigem `gnatmake` e runtime de desenvolvimento Ada do host. O Makefile assume o prefixo `riscv64-elf-` no `PATH`; `CROSS`/`CC`/`ADA_CC` são sobrescrevíveis e `ADA_RUNTIME` só é preciso quando as unidades `.ali` do runtime ficam fora dos caminhos padrão do compilador (ex.: `make ADA_RUNTIME=/caminho/para/lib/gnat/light-rv32imac/gnat all`). Foram usados GCC/GNAT cross **14.2.0**, GNAT host **14.2.0**, binutils **2.44** e QEMU **10.0.13**. Outro toolchain pode gerar símbolos Ada adicionais, que devem falhar no link e ser analisados; ter o prefixo no `PATH` não significa que foi testado.
 
 ```sh
 make clean all verify-elf test mutations audit

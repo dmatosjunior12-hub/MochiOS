@@ -25,6 +25,18 @@ _start:
     la t0, __kernel_canary
     li t1, 0x6d6f6368
     sw t1, 0(t0)
+    /* User data pages are NOLOAD: fill with ones, zero, then read back.
+       The verification keeps the loop self-testing even where RAM powers
+       up cleared (QEMU); a broken loop fails closed before any task runs. */
+    la a0, __user0_data
+    la a1, __user0_stack
+    call .Lscrub_page
+    la a0, __user1_data
+    la a1, __user1_stack
+    call .Lscrub_page
+    la a0, __user2_data
+    la a1, __user2_stack
+    call .Lscrub_page
     la t0, frames
     la t1, __user0_stack
     sw t1, 8(t0)
@@ -46,6 +58,29 @@ _start:
 .Lpark:
     wfi
     j .Lpark
+
+/* a0 = start, a1 = end (exclusive): fill with ones, zero, verify.
+   Any non-zero readback takes the fail-closed kernel path. Clobbers
+   t0-t4; ra is free while _start has no pending return. */
+.Lscrub_page:
+    mv t4, a0
+    li t2, -1
+1:  bgeu t4, a1, 2f
+    sw t2, 0(t4)
+    addi t4, t4, 4
+    j 1b
+2:  mv t4, a0
+3:  bgeu t4, a1, 4f
+    sw zero, 0(t4)
+    addi t4, t4, 4
+    j 3b
+4:  mv t4, a0
+5:  bgeu t4, a1, 6f
+    lw t3, 0(t4)
+    bnez t3, .Lkernel_fault
+    addi t4, t4, 4
+    j 5b
+6:  ret
 
 .section .text.trap,"ax"
 .align 2

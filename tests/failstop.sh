@@ -29,7 +29,7 @@ elif probe=='postcondition':
     p=root/'arch/riscv32/gnat_fail.S';s=p.read_text();needle='system__assertions__raise_assert_failure:\n';assert s.count(needle)==1;p.write_text(s.replace(needle,needle+'    li t0, 0x10000000\n    li t1, 64\n    sb t1, 0(t0)\n'))
 boot.write_text(b)
 PY
-  make -s -C "$TMP/$probe" all CC="${CC:-riscv64-linux-gnu-gcc}"
+  make -s -C "$TMP/$probe" all CC="${CC:-riscv64-elf-gcc}"
   set +e
   timeout 10 "${QEMU:-qemu-system-riscv32}" -machine virt -m 16M -smp 1 -nographic -bios none \
       -kernel "$TMP/$probe/build/mochi.elf" -d int -D "$TMP/$probe/trace" > "$TMP/$probe/out" 2>&1
