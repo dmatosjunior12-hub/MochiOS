@@ -4,7 +4,7 @@
 
 `artifacts/` contém ELF/mapa da compilação da entrega, logs dos comandos, headers ELF, saída serial, trace e hashes. Eles são evidências reproduzíveis, não certificação. O teste host percorre 12.000 combinações **tipadas sintéticas**, incluindo estados não necessariamente alcançáveis; isso não cobre todas as entradas, nem prova invariantes ou ausência de falhas. A execução real valida a demo e casos descritos nos scripts. Mutações têm escopo limitado; a não detecção de outros defeitos continua possível.
 
-Não houve GNATprove: `SPARK_Mode`, contratos e checks não são prova formal. `proof/mochi_core.gpr` é um esqueleto herdado não validado com GNATprove. Com `-gnata`, uma pós-condição adulterada foi detectada e o hook de falha foi exercitado em QEMU. Hooks GNAT 14 são fail-stop, não fornecem exceções Ada. O `memset` bare-metal foi incluído porque o compilador o gerou; outros símbolos não resolvidos falham no link. Compatibilidade/ABI devem ser revistas para outros compiladores.
+GNATprove 16.2.0 (FSF) foi executado sobre `mochi_core` via `make prove`: análise de fluxo (6 verificações) e prova nível 2 (10 verificações) concluem com todas as verificações provadas, sem `pragma Assume`. Evidência em `artifacts/gnatprove-status.txt` e `artifacts/gnatprove-run.txt`. O escopo cobre apenas o núcleo `mochi_core`; o adaptador `mochi.adb`, o assembly e as invariantes de concorrência não estão provados, e provas não substituem revisão humana. Com `-gnata`, uma pós-condição adulterada foi detectada e o hook de falha foi exercitado em QEMU. Hooks GNAT 14 são fail-stop, não fornecem exceções Ada. O `memset` bare-metal foi incluído porque o compilador o gerou; outros símbolos não resolvidos falham no link. Compatibilidade/ABI devem ser revistas para outros compiladores.
 
 ## Pontos críticos para revisão independente
 
@@ -21,4 +21,4 @@ Não houve GNATprove: `SPARK_Mode`, contratos e checks não são prova formal. `
 - Runtime e API de aplicações documentada, carregamento, configuração de memória, drivers, watchdog e tratamento de falhas para cada plataforma.
 - BSP física com placa ESP32 explicitamente escolhida (ex.: C3 ou C6), toolchain, linker, timer/IRQ/PMP próprios e testes em hardware; não supor que CLINT ou `sfence.vma` do QEMU existam ali.
 - Segunda família real de arquitetura, separação dos contratos de contexto/timer/isolamento, execução e regressões nessa família. Sem isso, portabilidade continua intenção arquitetural, não suporte demonstrado.
-- GNATprove instalado e projeto adaptado, provas verificadas, análise de kernel/assembly e testes independentes de concorrência/segurança. Compatibilidade FreeRTOS/ESP-IDF é trabalho futuro opcional, não existente.
+- Provas GNATprove estendidas além do núcleo `mochi_core` (adaptador, invariantes mais fortes como ausência de perda de evento) e testes independentes de concorrência/segurança. Compatibilidade FreeRTOS/ESP-IDF é trabalho futuro opcional, não existente.

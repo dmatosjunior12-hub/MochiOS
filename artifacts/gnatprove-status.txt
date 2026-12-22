@@ -1,1 +1,8 @@
-GNATprove indisponivel neste ambiente; nenhuma prova formal executada.
+GNATprove 16.2.0 (FSF) + Why3 1.8.2, executado em 2026-12-22 via scripts/prove-core.sh (make prove).
+Comandos:
+  gnatprove -P proof/mochi_core.gpr -u mochi_core.adb --mode=flow
+  gnatprove -P proof/mochi_core.gpr -u mochi_core.adb --mode=prove --level=2
+Resultado: Success: all checks proved (6 checks) [flow]; Success: all checks proved (10 checks) [prove nivel 2].
+Sem erros, sem pragma Assume. Escopo: apenas o nucleo mochi_core; o adaptador mochi.adb,
+o assembly e as invariantes de concorrencia nao estao provados.
+Log completo: artifacts/gnatprove-run.txt

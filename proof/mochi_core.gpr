@@ -1,4 +1,5 @@
--- Proof project scaffold. No proof claim until GNATprove runs successfully.
+-- Proof project for the kernel core; run via scripts/prove-core.sh (make prove).
+-- GNATprove 16.2.0 proved all checks (flow + level 2); scope is mochi_core only.
 project Mochi_Core is
    for Source_Dirs use ("../kernel");
    for Source_Files use ("mochi_core.ads", "mochi_core.adb");

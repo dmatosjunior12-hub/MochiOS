@@ -4,7 +4,7 @@
 
 ## O que funciona neste perfil
 
-- Núcleo Ada compartilhado entre firmware e teste host, com estados explícitos, `SPARK_Mode`, checagens e alguns contratos. **Nenhuma prova formal foi executada.**
+- Núcleo Ada compartilhado entre firmware e teste host, com estados explícitos, `SPARK_Mode`, checagens e contratos. `make prove` executa GNATprove 16.2.0 sobre o núcleo `mochi_core`: análise de fluxo e prova nível 2 concluem **todas as verificações provadas** (16 no total, sem `pragma Assume`). O escopo é o núcleo; o adaptador `mochi.adb`, o assembly e as invariantes de concorrência não estão provados.
 - Três tarefas U-mode estáticas: supervisor, cliente e worker; memória configurada por tarefa com PMP no QEMU.
 - IPC síncrono de uma palavra: `receive`, `call`, `reply`; ACL fixa por tarefa, checagem de destinatário, vínculo da resposta e retorno `BUSY`, `BAD`, `DENIED` ou `DEAD`.
 - Morte/falha de tarefa encerra permanentemente o domínio, acorda clientes aguardando sua resposta e registra evento para o supervisor; eventos por tarefa podem ficar pendentes.

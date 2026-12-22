@@ -1,0 +1,197 @@
+FSF 16.2.0
+Why3 for gnatprove version 1.8.2+git
+/home/dan/alr_install/gnatprove_16.2.0_dd9f64eb/libexec/spark/bin/alt-ergo: v2.6.5
+/home/dan/alr_install/gnatprove_16.2.0_dd9f64eb/libexec/spark/bin/cvc5: cvc5 1.4.2 [git 282d5e0 on branch HEAD]
+/home/dan/alr_install/gnatprove_16.2.0_dd9f64eb/libexec/spark/bin/z3: Z3 version 5.4.1 - 64 bit - build hashcode 145c0c51570a357cc558ce898ce77573ba9d4fbf
+Phase 1 of 3: generation of data representation information ...
+Phase 2 of 3: generation of Global contracts ...
+Phase 3 of 3: analysis of data and information flow ...
+ info: analyzing call to "A0" in context
+--> mochi_core.adb:22:13
+
+ info: analyzing call to "A0" in context
+--> mochi_core.adb:30:13
+
+ info: analyzing call to "A0" in context
+--> mochi_core.adb:51:13
+
+ warning: statement has no effect, in call inlined at mochi_core.adb:130
+--> mochi_core.adb:57:10
+   57 |             if Faulted then
+      |             ^
+
+ warning: statement has no effect, in call inlined at mochi_core.adb:165
+--> mochi_core.adb:57:10
+   57 |             if Faulted then
+      |             ^
+
+ info: analyzing call to "Deliver_Event" in context
+--> mochi_core.adb:62:10
+
+ warning: initialization of "Target" has no effect
+--> mochi_core.adb:75:07
+   75 |          Target : Task_Id := 0;
+      |          ^~~~~~~~~~~~~~~~~~~~~
+
+ info: analyzing call to "Deliver_Event" in context
+--> mochi_core.adb:88:22
+
+ info: analyzing call to "A0" in context
+--> mochi_core.adb:92:22
+
+ info: analyzing call to "A0" in context
+--> mochi_core.adb:96:25
+
+ info: analyzing call to "A0" in context
+--> mochi_core.adb:98:25
+
+ info: analyzing call to "A0" in context
+--> mochi_core.adb:100:25
+
+ info: analyzing call to "A0" in context
+--> mochi_core.adb:105:25
+
+ info: analyzing call to "A0" in context
+--> mochi_core.adb:114:22
+
+ info: analyzing call to "A0" in context
+--> mochi_core.adb:120:25
+
+ info: analyzing call to "A0" in context
+--> mochi_core.adb:123:25
+
+ info: analyzing call to "A0" in context
+--> mochi_core.adb:126:25
+
+ info: analyzing call to "Kill" in context
+--> mochi_core.adb:130:19
+
+ info: analyzing call to "A0" in context
+--> mochi_core.adb:133:22
+
+ info: analyzing call to "A0" in context
+--> mochi_core.adb:135:22
+
+ info: analyzing call to "A0" in context
+--> mochi_core.adb:144:19
+
+ info: analyzing call to "A0" in context
+--> mochi_core.adb:147:22
+
+ info: analyzing call to "A0" in context
+--> mochi_core.adb:154:19
+
+ info: analyzing call to "A0" in context
+--> mochi_core.adb:160:16
+
+ info: analyzing call to "Kill" in context
+--> mochi_core.adb:165:13
+Success: all checks proved (6 checks).
+Summary logged in /home/dan/MochiOS/build/proof/gnatprove/gnatprove.out
+Phase 1 of 3: generation of data representation information ...
+Phase 2 of 3: generation of Global contracts ...
+Phase 3 of 3: flow analysis and proof ...
+ info: local subprogram "A0" only analyzed in the context of calls [info-unrolling-inlining]
+--> mochi_core.adb:7:14
+      + add a contract to analyze it separately from calling contexts
+
+ info: local subprogram "Deliver_Event" only analyzed in the context of calls [info-unrolling-inlining]
+--> mochi_core.adb:13:14
+      + add a contract to analyze it separately from calling contexts
+
+ info: analyzing call to "A0" in context
+--> mochi_core.adb:22:13
+
+ info: analyzing call to "A0" in context
+--> mochi_core.adb:30:13
+
+ info: local subprogram "Kill" only analyzed in the context of calls [info-unrolling-inlining]
+--> mochi_core.adb:39:14
+      + add a contract to analyze it separately from calling contexts
+
+ info: analyzing call to "A0" in context
+--> mochi_core.adb:51:13
+
+ info: analyzing call to "Deliver_Event" in context
+--> mochi_core.adb:62:10
+
+ info: analyzing call to "Deliver_Event" in context
+--> mochi_core.adb:88:22
+
+ info: in inlined body at line 18
+--> mochi_core.adb:88:22
+      + unrolling loop [info-unrolling-inlining]
+
+ info: analyzing call to "A0" in context
+--> mochi_core.adb:92:22
+
+ info: analyzing call to "A0" in context
+--> mochi_core.adb:96:25
+
+ info: analyzing call to "A0" in context
+--> mochi_core.adb:98:25
+
+ info: analyzing call to "A0" in context
+--> mochi_core.adb:100:25
+
+ info: analyzing call to "A0" in context
+--> mochi_core.adb:105:25
+
+ info: analyzing call to "A0" in context
+--> mochi_core.adb:114:22
+
+ info: analyzing call to "A0" in context
+--> mochi_core.adb:120:25
+
+ info: analyzing call to "A0" in context
+--> mochi_core.adb:123:25
+
+ info: analyzing call to "A0" in context
+--> mochi_core.adb:126:25
+
+ info: analyzing call to "Kill" in context
+--> mochi_core.adb:130:19
+
+ info: in inlined body at line 48
+--> mochi_core.adb:130:19
+      + unrolling loop [info-unrolling-inlining]
+
+ info: in inlined body at line 18
+--> mochi_core.adb:130:19
+      + in inlined body at line 62
+      + unrolling loop [info-unrolling-inlining]
+
+ info: analyzing call to "A0" in context
+--> mochi_core.adb:133:22
+
+ info: analyzing call to "A0" in context
+--> mochi_core.adb:135:22
+
+ info: analyzing call to "A0" in context
+--> mochi_core.adb:144:19
+
+ info: analyzing call to "A0" in context
+--> mochi_core.adb:147:22
+
+ info: analyzing call to "A0" in context
+--> mochi_core.adb:154:19
+
+ info: analyzing call to "A0" in context
+--> mochi_core.adb:160:16
+
+ info: analyzing call to "Kill" in context
+--> mochi_core.adb:165:13
+
+ info: in inlined body at line 48
+--> mochi_core.adb:165:13
+      + unrolling loop [info-unrolling-inlining]
+
+ info: in inlined body at line 18
+--> mochi_core.adb:165:13
+      + in inlined body at line 62
+      + unrolling loop [info-unrolling-inlining]
+
+ info: unrolling loop [info-unrolling-inlining]
+--> mochi_core.adb:172:24
+Success: all checks proved (10 checks).
+Summary logged in /home/dan/MochiOS/build/proof/gnatprove/gnatprove.out
