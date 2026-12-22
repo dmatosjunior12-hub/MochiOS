@@ -10,6 +10,12 @@ package body Mochi_Core with SPARK_Mode is
       D.Updates (T).A0 := Value;
    end A0;
 
+   procedure A4 (D : in out Decision; T : Task_Id; Value : Word) is
+   begin
+      D.Updates (T).Write_A4 := True;
+      D.Updates (T).A4 := Value;
+   end A4;
+
    procedure Deliver_Event (S : in out State; D : in out Decision) is
    begin
       if S.Tasks (0).Status /= Receiving then
@@ -22,7 +28,9 @@ package body Mochi_Core with SPARK_Mode is
             A0 (D, 0, Status_Event);
             D.Updates (0).Write_A1 := True; D.Updates (0).A1 := Word (T);
             D.Updates (0).Write_A2 := True; D.Updates (0).A2 := Event_Fault;
-            D.Updates (0).Write_A3 := True; D.Updates (0).A3 := 0;
+            D.Updates (0).Write_A3 := True;
+            D.Updates (0).A3 := S.Tasks (T).Fault_Cause;
+            A4 (D, 0, S.Tasks (T).Fault_Tval);
             return;
          elsif (S.Pending_Exit and Bits (T)) /= 0 then
             S.Pending_Exit := S.Pending_Exit and not Bits (T);
@@ -31,6 +39,7 @@ package body Mochi_Core with SPARK_Mode is
             D.Updates (0).Write_A1 := True; D.Updates (0).A1 := Word (T);
             D.Updates (0).Write_A2 := True; D.Updates (0).A2 := Event_Exit;
             D.Updates (0).Write_A3 := True; D.Updates (0).A3 := S.Tasks (T).Exit_Code;
+            A4 (D, 0, 0);
             return;
          end if;
       end loop;
@@ -65,7 +74,8 @@ package body Mochi_Core with SPARK_Mode is
 
    procedure Reset (S : out State) is
    begin
-      S := (Tasks => (others => (Status => Ready, Peer => 0, Exit_Code => 0)),
+      S := (Tasks => (others => (Status => Ready, Peer => 0, Exit_Code => 0,
+                                 Fault_Cause => 0, Fault_Tval => 0)),
             Current => 0, Pending_Fault => 0, Pending_Exit => 0,
             Timer_Armed => False, Timer_Owner => 0);
    end Reset;
@@ -78,7 +88,8 @@ package body Mochi_Core with SPARK_Mode is
             Timer => No_Timer_Action, Timer_Delta => 0,
             Updates => (others => (Write_A0 => False, Write_A1 => False,
                                     Write_A2 => False, Write_A3 => False,
-                                    A0 => 0, A1 => 0, A2 => 0, A3 => 0)));
+                                    Write_A4 => False,
+                                    A0 => 0, A1 => 0, A2 => 0, A3 => 0, A4 => 0)));
       case Kind is
          when System_Call =>
             case Operation is
@@ -162,6 +173,9 @@ package body Mochi_Core with SPARK_Mode is
                D.Outcome := Stop_Failure;
             end if;
          when User_Fault =>
+            -- Arg1/Arg2 carry mcause/mtval from the platform for this kind.
+            S.Tasks (S.Current).Fault_Cause := Arg1;
+            S.Tasks (S.Current).Fault_Tval := Arg2;
             Kill (S, D, S.Current, True, 0);
          when Unexpected_Interrupt =>
             D.Outcome := Stop_Failure;

@@ -22,17 +22,18 @@ procedure Adapter_Host is
       Arch_Sim.Set_Reg (T, 12, A2);
    end Set3;
 
-   function Next (Cause : Word) return Word is
+   function Next (Cause : Word; Value : Word := 0) return Word is
    begin
-      return Mochi.Trap (Cause, 0);
+      return Mochi.Trap (Cause, Value);
    exception
       when Arch_Sim.Sim_Finished =>
          raise Program_Error with "finish inesperado";
    end Next;
 
-   procedure Expect_Next (Cause, Expected : Word; Text : String) is
+   procedure Expect_Next (Cause, Expected : Word; Text : String;
+                          Value : Word := 0) is
    begin
-      Check (Next (Cause) = Expected, Text);
+      Check (Next (Cause, Value) = Expected, Text);
    end Expect_Next;
 
    procedure Expect_End (Cause, Code : Word; Text : String) is
@@ -86,12 +87,13 @@ begin
    Set3 (0, 1, 0, 0);
    Expect_Next (8, 1, "receive apos reply");
 
-   Expect_Next (11, 0, "fault do client");
+   Expect_Next (11, 0, "fault do client", 16#8000_0000#);
    Check_Log (3, 2, "log fault");
    Check_Reg (0, 10, 16#100#, "fault event");
    Check_Reg (0, 11, 1, "fault task");
    Check_Reg (0, 12, 1, "fault kind");
-   Check_Reg (0, 13, 0, "fault code");
+   Check_Reg (0, 13, 11, "fault cause");
+   Check_Reg (0, 14, 16#8000_0000#, "fault tval");
 
    Set3 (0, 5, 100_000, 0);
    Expect_Next (8, 2, "sleep do supervisor");

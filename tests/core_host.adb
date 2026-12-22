@@ -21,10 +21,13 @@ begin
    Check (S.Tasks (1).Status = Ready and then D.Updates (1).A1 = 16#1235#
           and then D.Updates (0).A0 = Status_Ok, "reply");
    Step (S, System_Call, 1, 0, 0, D);
-   Step (S, User_Fault, 0, 0, 0, D);
+   Step (S, User_Fault, 0, 13, 16#8000_0000#, D);
    Check (S.Tasks (1).Status = Dead and then D.Next = 0
           and then D.Updates (0).A0 = Status_Event and then D.Updates (0).A1 = 1
-          and then D.Updates (0).A2 = Event_Fault, "fault notification");
+          and then D.Updates (0).A2 = Event_Fault
+          and then D.Updates (0).A3 = 13
+          and then D.Updates (0).A4 = 16#8000_0000#,
+          "fault notification carries cause and tval");
    Step (S, System_Call, 5, 1000, 0, D);
    Check (D.Timer = Arm_Timer and then D.Next = 2 and then S.Timer_Armed
           and then S.Tasks (0).Status = Sleeping, "sleep");
@@ -40,7 +43,8 @@ begin
    Step (S, System_Call, 1, 0, 0, D);
    Step (S, System_Call, 4, 0, 0, D);
    Check (D.Next = 0 and then D.Updates (0).A1 = 2 and then
-          D.Updates (0).A2 = Event_Exit and then D.Updates (0).A3 = 0,
+          D.Updates (0).A2 = Event_Exit and then D.Updates (0).A3 = 0
+          and then D.Updates (0).Write_A4 and then D.Updates (0).A4 = 0,
           "exit notification");
    Step (S, System_Call, 7, 0, 0, D);
    Check (D.Outcome = Stop_Success, "shutdown");
@@ -68,23 +72,27 @@ begin
           "shutdown capability");
    Reset (S); S.Current := 2; S.Tasks (0).Status := Receiving;
    S.Tasks (1).Status := Reply_Wait; S.Tasks (1).Peer := 2;
-   Step (S, User_Fault, 0, 0, 0, D);
+   Step (S, User_Fault, 0, 5, 16#0000_2000#, D);
    Check (S.Tasks (2).Status = Dead and then S.Tasks (1).Status = Ready
           and then D.Updates (1).A0 = Status_Dead
-          and then D.Updates (0).A0 = Status_Event and then D.Updates (0).A1 = 2,
+          and then D.Updates (0).A0 = Status_Event and then D.Updates (0).A1 = 2
+          and then D.Updates (0).A3 = 5
+          and then D.Updates (0).A4 = 16#0000_2000#,
           "fault unblocks peer and notifies supervisor");
 
    Reset (S); S.Tasks (0).Status := Sleeping; S.Timer_Armed := True; S.Timer_Owner := 0;
    S.Current := 1;
-   Step (S, User_Fault, 0, 0, 0, D);
+   Step (S, User_Fault, 0, 7, 16#0000_1000#, D);
    Step (S, System_Call, 4, 42, 0, D);
    Check (D.Outcome = Idle and then S.Pending_Fault = 2 and then S.Pending_Exit = 4,
           "queued events and idle");
    Step (S, Timer_Interrupt, 0, 0, 0, D);
    Check (D.Next = 0, "idle wake");
    Step (S, System_Call, 1, 0, 0, D);
-   Check (D.Updates (0).A1 = 1 and then D.Updates (0).A2 = Event_Fault,
-          "queued fault first");
+   Check (D.Updates (0).A1 = 1 and then D.Updates (0).A2 = Event_Fault
+          and then D.Updates (0).A3 = 7
+          and then D.Updates (0).A4 = 16#0000_1000#,
+          "queued fault first carries stored diagnostics");
    Step (S, System_Call, 1, 0, 0, D);
    Check (D.Updates (0).A1 = 2 and then D.Updates (0).A2 = Event_Exit
           and then D.Updates (0).A3 = 42, "queued exit status");

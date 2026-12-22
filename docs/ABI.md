@@ -4,7 +4,7 @@ Chamadas de U-mode usam `ecall`, operação em `a0`, argumentos em `a1`/`a2`, re
 
 | a0 | Operação | Argumentos | Comportamento |
 |---:|---|---|---|
-| 1 | receive | nenhum | Bloqueia até receber uma chamada ou, para supervisor 0, evento terminal. IPC: a0=OK, a1=origem, a2=dado. Evento: a0=0x100, a1=tarefa, a2=1 (falha) ou 2 (saída), a3=código de saída (zero em falha). |
+| 1 | receive | nenhum | Bloqueia até receber uma chamada ou, para supervisor 0, evento terminal. IPC: a0=OK, a1=origem, a2=dado. Evento: a0=0x100, a1=tarefa, a2=1 (falha) ou 2 (saída), a3=código de saída ou, em falha, a causa (mcause); a4=endereço (mtval) em falha e zero em saída. |
 | 2 | call | a1=destino, a2=dado | Verifica ACL e estado; se estiver recebendo, entrega, bloqueia em Reply_Wait até resposta ou morte do destino. Caso contrário retorna erro imediatamente. Sem fila de remetentes. |
 | 3 | reply | a1=cliente, a2=dado | Exige cliente em Reply_Wait com vínculo ao chamador. Acorda cliente com a0=OK, a1=dado; responde OK ao servidor. |
 | 4 | exit | a1=código | Encerra tarefa sem retorno; a saída do supervisor é falha do sistema. |
@@ -14,4 +14,4 @@ Chamadas de U-mode usam `ecall`, operação em `a0`, argumentos em `a1`/`a2`, re
 
 Códigos: OK=0, BUSY=1, BAD=2, DENIED=3, DEAD=4, EVENT=0x100. Política compilada: tarefa 1 e tarefa 2 podem iniciar chamadas apenas à tarefa 0; tarefa 0 não tem permissão de iniciar chamadas. Reply só é possível pelo vínculo salvo; isso é uma ACL fixa, **não um sistema geral de capabilities delegáveis**.
 
-O supervisor pode receber eventos pendentes de tarefas já mortas. Para cada tarefa há bits separados de falha e saída; na configuração suportada uma tarefa morre uma única vez. Seleção por menor ID, falha antes de saída para o mesmo ID. Não há reinício ou fila arbitrária. O evento de falha não inclui causa nem endereço. Se todos bloquearem e não houver timer, o protótipo finaliza com falha; não há detecção geral de deadlock.
+O supervisor pode receber eventos pendentes de tarefas já mortas. Para cada tarefa há bits separados de falha e saída; na configuração suportada uma tarefa morre uma única vez. Seleção por menor ID, falha antes de saída para o mesmo ID. Não há reinício ou fila arbitrária. O evento de falha inclui a causa (`mcause`) em `a3` e o endereço (`mtval`) em `a4`, capturados no instante da falha mesmo que a entrega ao supervisor fique pendente. Se todos bloquearem e não houver timer, o protótipo finaliza com falha; não há detecção geral de deadlock.

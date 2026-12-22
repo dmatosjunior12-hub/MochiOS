@@ -19,7 +19,8 @@ package body Mochi with SPARK_Mode is
      with Import, Convention => C, External_Name => "arch_wait_timer";
 
    Machine : Mochi_Core.State :=
-     (Tasks => (others => (Status => Mochi_Core.Ready, Peer => 0, Exit_Code => 0)),
+     (Tasks => (others => (Status => Mochi_Core.Ready, Peer => 0, Exit_Code => 0,
+                           Fault_Cause => 0, Fault_Tval => 0)),
       Current => 0, Pending_Fault => 0, Pending_Exit => 0,
       Timer_Armed => False, Timer_Owner => 0);
 
@@ -38,6 +39,9 @@ package body Mochi with SPARK_Mode is
          if D.Updates (T).Write_A3 then
             Set_Arg (Word (T), 13, Word (D.Updates (T).A3));
          end if;
+         if D.Updates (T).Write_A4 then
+            Set_Arg (Word (T), 14, Word (D.Updates (T).A4));
+         end if;
       end loop;
       case D.Timer is
          when Mochi_Core.No_Timer_Action => null;
@@ -54,7 +58,6 @@ package body Mochi with SPARK_Mode is
    end Init;
 
    function Trap (Cause, Value : Word) return Word is
-      pragma Unreferenced (Value);
       Kind : Mochi_Core.Trap_Kind;
       D : Mochi_Core.Decision;
       Current : constant Word := Word (Machine.Current);
@@ -72,7 +75,10 @@ package body Mochi with SPARK_Mode is
       elsif (Cause and 16#8000_0000#) /= 0 then
          Kind := Mochi_Core.Unexpected_Interrupt;
       else
+         -- User fault: carry mcause and mtval into the core for the event.
          Kind := Mochi_Core.User_Fault;
+         A1 := Cause;
+         A2 := Value;
       end if;
       Mochi_Core.Step (Machine, Kind, Mochi_Core.Word (Operation),
                        Mochi_Core.Word (A1), Mochi_Core.Word (A2), D);

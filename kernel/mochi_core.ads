@@ -11,6 +11,9 @@ package Mochi_Core with SPARK_Mode is
       Status : Task_Status := Ready;
       Peer : Task_Id := 0;
       Exit_Code : Word := 0;
+      -- Fault diagnostics captured at kill time and delivered with the event.
+      Fault_Cause : Word := 0;
+      Fault_Tval : Word := 0;
    end record;
    type Task_Table is array (Task_Id) of Task_Record;
    type State is record
@@ -25,8 +28,8 @@ package Mochi_Core with SPARK_Mode is
    type Disposition is (Resume, Idle, Stop_Success, Stop_Failure);
    type Timer_Action is (No_Timer_Action, Arm_Timer, Cancel_Timer);
    type Reg_Update is record
-      Write_A0, Write_A1, Write_A2, Write_A3 : Boolean := False;
-      A0, A1, A2, A3 : Word := 0;
+      Write_A0, Write_A1, Write_A2, Write_A3, Write_A4 : Boolean := False;
+      A0, A1, A2, A3, A4 : Word := 0;
    end record;
    type Update_Table is array (Task_Id) of Reg_Update;
    type Decision is record
@@ -54,7 +57,7 @@ package Mochi_Core with SPARK_Mode is
    procedure Step (S : in out State; Kind : Trap_Kind;
                    Operation, Arg1, Arg2 : Word; D : out Decision)
      with Global => null,
-          Depends => (S => (S, Kind, Operation, Arg1),
+          Depends => (S => (S, Kind, Operation, Arg1, Arg2),
                       D => (S, Kind, Operation, Arg1, Arg2)),
           Post => (if D.Outcome = Resume then
                      D.Next = S.Current and then S.Tasks (D.Next).Status = Ready);
