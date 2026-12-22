@@ -20,7 +20,7 @@ BUILD := build
 # cobre .sdata/.sbss nas seções .data/.bss.
 ARCHFLAGS := -march=rv32imac_zicsr -mabi=ilp32 -mno-relax
 COMMON := $(ARCHFLAGS) -fno-pie -fno-pic -fno-stack-protector -O2
-OBJS := $(BUILD)/boot.o $(BUILD)/platform.o $(BUILD)/qemu_timer.o $(BUILD)/gnat_fail.o $(BUILD)/demo.o $(BUILD)/mochi.o $(BUILD)/mochi_core.o $(BUILD)/gnat_stub.o
+OBJS := $(BUILD)/boot.o $(BUILD)/qemu_bsp.o $(BUILD)/gnat_fail.o $(BUILD)/demo.o $(BUILD)/mochi.o $(BUILD)/mochi_core.o
 
 .PHONY: all test trace mutations audit host-test host-mutations prove verify-elf clean inspect
 all: $(BUILD)/mochi.elf
@@ -28,14 +28,11 @@ $(BUILD):
 	mkdir -p $@
 $(BUILD)/boot.o: arch/riscv32/boot.S arch/riscv32/qemu_bsp.h | $(BUILD)
 	$(CC) $(COMMON) -c $< -o $@
-$(BUILD)/platform.o: arch/riscv32/platform.S | $(BUILD)
-	$(CC) $(COMMON) -c $< -o $@
-$(BUILD)/qemu_timer.o: arch/riscv32/qemu_timer.S | $(BUILD)
-	$(CC) $(COMMON) -c $< -o $@
 $(BUILD)/gnat_fail.o: arch/riscv32/gnat_fail.S | $(BUILD)
 	$(CC) $(COMMON) -c $< -o $@
-$(BUILD)/gnat_stub.o: arch/riscv32/gnat_stub.S | $(BUILD)
-	$(CC) $(COMMON) -c $< -o $@
+# BSP em Ada substitui platform.S/qemu_timer.S/gnat_stub.S (F7).
+$(BUILD)/qemu_bsp.o: arch/riscv32/qemu_bsp.ads arch/riscv32/qemu_bsp.adb | $(BUILD)
+	cd $(BUILD) && $(ADA_CC) $(COMMON) -gnat2012 -gnatwa -gnatwe -gnata -gnato -gnatec=$(CURDIR)/kernel/kernel.adc -c ../arch/riscv32/qemu_bsp.adb -o qemu_bsp.o
 $(BUILD)/demo.o: user/demo.S | $(BUILD)
 	$(CC) $(COMMON) -c $< -o $@
 $(BUILD)/mochi.o: kernel/mochi.adb kernel/mochi.ads kernel/mochi_core.ads | $(BUILD)

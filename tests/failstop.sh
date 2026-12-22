@@ -23,7 +23,8 @@ elif probe in ('bad-task','bad-reg'):
     a='    li a0, 3\n    li a1, 10\n' if probe=='bad-task' else '    li a0, 0\n    li a1, 32\n'
     b=b.replace('    call mochi_init\n','    call mochi_init\n'+a+'    call arch_arg\n',1)
 elif probe=='uart':
-    p=root/'arch/riscv32/platform.S';s=p.read_text();assert s.count('andi t3, t3, 0x20')==1;p.write_text(s.replace('andi t3, t3, 0x20','andi t3, t3, 0'))
+    # LSR mapeado no THR: pronto nunca observado -> timeout -> falha fechada.
+    p=root/'arch/riscv32/qemu_bsp.adb';s=p.read_text();assert s.count('16#1000_0005#')==1;p.write_text(s.replace('16#1000_0005#','16#1000_0000#'))
 elif probe=='postcondition':
     p=root/'kernel/mochi_core.adb';s=p.read_text();assert s.count('D.Next := T;')==1;p.write_text(s.replace('D.Next := T;','D.Next := 2;'))
     p=root/'arch/riscv32/gnat_fail.S';s=p.read_text();needle='system__assertions__raise_assert_failure:\n';assert s.count(needle)==1;p.write_text(s.replace(needle,needle+'    li t0, 0x10000000\n    li t1, 64\n    sb t1, 0(t0)\n'))

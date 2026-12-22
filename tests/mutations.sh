@@ -34,9 +34,9 @@ set -e
 ! grep -F 'supervisor: fim ok' "$TMP/scrub/out.txt" >/dev/null
 printf 'mutacao: pagina de usuario nao zerada -> boot falha fechado (qemu exit %s)\n' "$status"
 mkcopy timer
-python3 - "$TMP/timer/arch/riscv32/qemu_timer.S" <<'PY'
+python3 - "$TMP/timer/arch/riscv32/qemu_bsp.adb" <<'PY'
 import sys
-p=sys.argv[1];s=open(p).read();old='    csrs mie, t0';assert s.count(old)==1;open(p,'w').write(s.replace(old,'    csrc mie, t0'))
+p=sys.argv[1];s=open(p).read();old='Asm ("csrs mie, %0"';assert s.count(old)==1;open(p,'w').write(s.replace(old,'Asm ("csrc mie, %0"'))
 PY
 make -s -C "$TMP/timer" all CC="${CC:-riscv64-elf-gcc}"
 set +e
