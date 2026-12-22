@@ -15,7 +15,7 @@ A saída serial é **instrumentação da demo**. Não é um subsistema de logs d
 
 ## Estrutura
 
-`kernel/` contém máquina de estados e adaptador; `arch/riscv32/` contém boot, traps, PMP, linker e MMIO específicos do QEMU; `user/` é a demo; `tests/` e `scripts/` contêm regressões; `proof/` é somente um esqueleto não validado com GNATprove; `artifacts/` registra evidências da execução desta entrega. Leia `docs/ARQUITETURA.md`, `docs/ABI.md` e **`docs/AUDITORIA.md`** antes de usar ou revisar.
+`kernel/` contém máquina de estados e adaptador; `arch/riscv32/` contém boot, traps, PMP, linker e MMIO específicos do QEMU; `user/` é a demo; `tests/` e `scripts/` contêm regressões; `proof/` é o projeto de prova executado com GNATprove (escopo: `mochi_core`); `artifacts/` registra evidências da execução desta entrega. Leia `docs/VISAO.md`, `docs/ARQUITETURA.md`, `docs/ABI.md` e **`docs/AUDITORIA.md`** antes de usar ou revisar.
 
 ## Construir e executar
 
