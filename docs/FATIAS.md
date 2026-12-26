@@ -52,6 +52,21 @@ Legenda: **Concluída** = critério de conclusão cumprido e evidência registra
 
 **Próxima fatia recomendada:** concluir a **Fatia 1** (reproduzir em ambiente limpo e registrar o que foi e o que não foi verificado), depois a **Fatia 4** (memória inicializada), seguindo a Fase 1.
 
+## Definição de MVP
+
+**MVP = nível 1: MVP no QEMU `virt` RV32, single-hart.** Um sistema que compila, roda sem intervenção, tem tarefas isoladas, IPC, tratamento de falhas e testes reproduzíveis por terceiros.
+
+**Fatias obrigatórias:** 1, 4, 5, 6 e 9, mais o fechamento de 2 (estados e invariantes documentados) e 12 (política de falha do supervisor).
+
+**Fora do MVP nível 1**, podendo ser substituídas por documentação explícita das limitações:
+
+- 7 (escalonador): a prioridade por ID permanece, desde que documentada.
+- 10 (IPC robusto): o IPC atual permanece, com as limitações escritas.
+- 11 (capabilities): a ACL fixa permanece, sem ser apresentada como capabilities.
+- 3, 8, 13–15, 18–23.
+
+**MVP nível 2 (placa física)** = nível 1 + fatias 3, 18 e 19. Não é objetivo imediato.
+
 ---
 
 ## Fase 1 — Consolidar a base
