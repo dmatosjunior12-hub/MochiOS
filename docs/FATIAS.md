@@ -27,7 +27,7 @@ Legenda: **Concluída** = critério de conclusão cumprido e evidência registra
 | Fatia | Tema | Status | Evidência / observação |
 |---|---|---|---|
 | 1 | Reproduzir e auditar a v0.4-alpha | Parcial | Makefile portátil e alvos `host-test`, `host-mutations`, `test`, `mutations`, `audit` (`230b341`). Reprodução completa no QEMU foi feita antes de um reset do ambiente e **não foi repetida** depois. Falta: revisão documentada de traps, PMP, timer e limites; lista de testes da v0.3 que deixaram de existir. |
-| 2 | Estados e invariantes do núcleo | Parcial | Invariantes no `mochi_core`; GNATprove 16.2.0 provou o núcleo (`e910f63`). Documento de estados, eventos, transições e invariantes criado em `docs/ESTADOS.md` (descritivo; invariantes ainda sem contratos nem testes dedicados). |
+| 2 | Estados e invariantes do núcleo | Parcial | Invariantes no `mochi_core`; GNATprove 16.2.0 provou o núcleo (`e910f63`). Documento de estados, eventos, transições e invariantes em `docs/ESTADOS.md`; especificação de 60+ casos de transição, invalidade, morte e mutação em `docs/ESTADOS_TESTES.md` (não executados: sem compilador Ada). Contratos e testes ainda não implementados. |
 | 3 | Separar núcleo, arquitetura e plataforma | Parcial | Núcleo em `kernel/`, código RISC-V em `arch/riscv32/`. Não existe `platform/`; MMIO e detalhes do QEMU ainda não foram movidos. |
 | 4 | Inicialização e memória das tarefas | Parcial | Scrub de páginas de usuário (`230b341`) cobre zeragem. Faltam regras de dados inicializados, verificações de sobreposição no linker e limites de pilha registrados. |
 | 5 | Configuração declarativa de tarefas | Não iniciada | — |
