@@ -17,7 +17,7 @@ package Qemu_Bsp with SPARK_Mode => Off is
    procedure Wait_Timer
      with Export, Convention => C, External_Name => "arch_wait_timer";
 
-   -- GNAT light runtime hook: park on WFI until an interrupt arrives.
+   -- GNAT light runtime hook: unexpected internal failure; finishes non-zero.
    procedure Last_Chance_Handler
      with Export, Convention => C,
           External_Name => "__gnat_last_chance_handler", No_Return;

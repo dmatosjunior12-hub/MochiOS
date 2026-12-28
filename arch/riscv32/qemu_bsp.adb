@@ -1,5 +1,8 @@
 -- Behavior mirrors the removed platform.S/qemu_timer.S/gnat_stub.S exactly,
 -- including fail-closed paths and the 64-bit mtime read/write sequence.
+with System;
+with System.Machine_Code;
+
 package body Qemu_Bsp with SPARK_Mode => Off is
 
    use System.Machine_Code;
@@ -75,7 +78,7 @@ package body Qemu_Bsp with SPARK_Mode => Off is
                Finish (0);
             end if;
          end loop;
-         UART_THR := C;
+         UART_THR := Byte (Character'Pos (C));
          end;
       end loop;
    end Put_Str;
@@ -96,12 +99,12 @@ package body Qemu_Bsp with SPARK_Mode => Off is
 
    procedure Read_Mip (V : out Word) is
    begin
-      Asm ("csrr %0, mip", Outputs => Word'Asm_Output ("=r", V));
+      Asm ("csrr %0, mip", Outputs => Word'Asm_Output ("=r", V), Volatile => True);
    end Read_Mip;
 
    procedure Read_Mie (V : out Word) is
    begin
-      Asm ("csrr %0, mie", Outputs => Word'Asm_Output ("=r", V));
+      Asm ("csrr %0, mie", Outputs => Word'Asm_Output ("=r", V), Volatile => True);
    end Read_Mie;
 
    procedure Arm_Timer (Ticks : Word) is
@@ -131,13 +134,13 @@ package body Qemu_Bsp with SPARK_Mode => Off is
       MTIMECMP_LO := New_Lo;
       MTIMECMP_HI := New_Hi;
       Asm ("fence iorw, iorw", Volatile => True);
-      Asm ("csrs mie, %0", Inputs => Word'Asm_Input ("r", MTIE));
+      Asm ("csrs mie, %0", Inputs => Word'Asm_Input ("r", MTIE), Volatile => True);
    end Arm_Timer;
 
    procedure Ack_Timer is
    begin
       -- Mask first and disarm before the kernel wakes any task.
-      Asm ("csrc mie, %0", Inputs => Word'Asm_Input ("r", MTIE));
+      Asm ("csrc mie, %0", Inputs => Word'Asm_Input ("r", MTIE), Volatile => True);
       MTIMECMP_HI := Word'Last;
       MTIMECMP_LO := Word'Last;
       Asm ("fence iorw, iorw", Volatile => True);
@@ -157,8 +160,8 @@ package body Qemu_Bsp with SPARK_Mode => Off is
 
    procedure Last_Chance_Handler is
    begin
-      loop
-         Asm ("wfi", Volatile => True);
-      end loop;
+      -- Unexpected internal failure: signal non-zero (0x5555 = fail in the
+      -- QEMU test harness) instead of parking, which would hang QEMU.
+      Finish (1);
    end Last_Chance_Handler;
 end Qemu_Bsp;

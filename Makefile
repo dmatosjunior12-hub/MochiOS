@@ -31,13 +31,13 @@ $(BUILD)/boot.o: arch/riscv32/boot.S arch/riscv32/qemu_bsp.h | $(BUILD)
 $(BUILD)/gnat_fail.o: arch/riscv32/gnat_fail.S | $(BUILD)
 	$(CC) $(COMMON) -c $< -o $@
 # BSP em Ada substitui platform.S/qemu_timer.S/gnat_stub.S (F7).
-$(BUILD)/qemu_bsp.o: arch/riscv32/qemu_bsp.ads arch/riscv32/qemu_bsp.adb | $(BUILD)
-	cd $(BUILD) && $(ADA_CC) $(COMMON) -gnat2012 -gnatwa -gnatwe -gnata -gnato -gnatec=$(CURDIR)/kernel/kernel.adc -c ../arch/riscv32/qemu_bsp.adb -o qemu_bsp.o
+$(BUILD)/qemu_bsp.o: arch/riscv32/qemu_bsp.ads arch/riscv32/qemu_bsp.adb kernel/kernel.adc | $(BUILD)
+	cd $(BUILD) && $(ADA_CC) $(COMMON) -gnat2012 -gnatwa -gnatwe -gnata -gnato -gnatec=$(CURDIR)/kernel/kernel.adc $(ADA_RUNTIME_I) -c ../arch/riscv32/qemu_bsp.adb -o qemu_bsp.o
 $(BUILD)/demo.o: user/demo.S | $(BUILD)
 	$(CC) $(COMMON) -c $< -o $@
-$(BUILD)/mochi.o: kernel/mochi.adb kernel/mochi.ads kernel/mochi_core.ads | $(BUILD)
+$(BUILD)/mochi.o: kernel/mochi.adb kernel/mochi.ads kernel/mochi_core.ads kernel/kernel.adc | $(BUILD)
 	cd $(BUILD) && $(ADA_CC) $(COMMON) -gnat2012 -gnatwa -gnatwe -gnata -gnato -gnatec=$(CURDIR)/kernel/kernel.adc -I../kernel $(ADA_RUNTIME_I) -c ../kernel/mochi.adb -o mochi.o
-$(BUILD)/mochi_core.o: kernel/mochi_core.adb kernel/mochi_core.ads | $(BUILD)
+$(BUILD)/mochi_core.o: kernel/mochi_core.adb kernel/mochi_core.ads kernel/kernel.adc | $(BUILD)
 	cd $(BUILD) && $(ADA_CC) $(COMMON) -gnat2012 -gnatwa -gnatwe -gnata -gnato -gnatec=$(CURDIR)/kernel/kernel.adc -I../kernel $(ADA_RUNTIME_I) -c ../kernel/mochi_core.adb -o mochi_core.o
 $(BUILD)/mochi.elf: $(OBJS) arch/riscv32/linker.ld
 	$(CC) $(ARCHFLAGS) -nostdlib -nostartfiles -static -no-pie -Wl,--build-id=none,--no-relax,-T,arch/riscv32/linker.ld,-Map,$(BUILD)/mochi.map -o $@ $(OBJS)
